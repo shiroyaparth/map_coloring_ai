@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Map Coloring - Interactive CSP Solver</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- External Stylesheets -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+  <div id="app">
+    <!-- 1. Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo-icon">AI</div>
+        <div class="sidebar-title">Map Color AI</div>
+      </div>
+      <ul class="nav-list">
+        <li class="nav-item active">
+          <button data-view="home">
+            <span>🏠</span> Home
+          </button>
+        </li>
+        <li class="nav-item">
+          <button data-view="play">
+            <span>🎮</span> Play & Solve
+          </button>
+        </li>
+        <li class="nav-item">
+          <button data-view="leaderboard">
+            <span>🏆</span> Leaderboard
+          </button>
+        </li>
+        <li class="nav-item">
+          <button data-view="statistics">
+            <span>📊</span> Statistics
+          </button>
+        </li>
+        <li class="nav-item">
+          <button data-view="about">
+            <span>ℹ️</span> About Algorithm
+          </button>
+        </li>
+      </ul>
+      <div class="sidebar-footer">
+        FastAPI & PostgreSQL ORM Engine
+      </div>
+    </aside>
+
+    <!-- 2. Main Content Wrapper -->
+    <div class="main-wrapper">
+      <header class="navbar">
+        <h1 class="page-title" id="pageTitle">Dashboard Overview</h1>
+        <div class="status-badge">
+          <span class="status-indicator"></span>
+          <span>FastAPI & Database Online</span>
+        </div>
+      </header>
+
+      <main class="content-viewport">
+
+        <!-- VIEW 1: HOME -->
+        <section id="homeView" class="view-section active">
+          <div class="hero-section">
+            <div class="hero-header">
+              <h1 class="hero-title">Graph Coloring Artificial Intelligence</h1>
+              <p class="hero-subtitle">
+                An interactive CSP solver powered by SciPy Voronoi tessellation, 
+                Minimum Remaining Values (MRV) heuristic search, and PostgreSQL persistence.
+              </p>
+              <div style="display: flex; gap: 16px; margin-top: 12px;">
+                <button id="btnStartPlay" class="btn btn-primary">Start Playing Now</button>
+                <button id="btnWatchAi" class="btn btn-secondary">Watch AI Solve Live</button>
+              </div>
+            </div>
+
+            <div class="cards-grid">
+              <div class="glass-card">
+                <div class="card-icon">🗺️</div>
+                <h3>Voronoi Map Generator</h3>
+                <p style="color: var(--text-muted); font-size: 14px;">
+                  Procedurally constructs 2D planar maps with random point seeds using SciPy spatial geometry.
+                </p>
+              </div>
+
+              <div class="glass-card">
+                <div class="card-icon">🤖</div>
+                <h3>MRV Heuristic Solver</h3>
+                <p style="color: var(--text-muted); font-size: 14px;">
+                  Employs Minimum Remaining Values to prioritize constrained regions and fail-fast during backtracking.
+                </p>
+              </div>
+
+              <div class="glass-card">
+                <div class="card-icon">🗄️</div>
+                <h3>PostgreSQL & ORM</h3>
+                <p style="color: var(--text-muted); font-size: 14px;">
+                  Persists games, maps, users, leaderboard scores, and platform analytics using SQLAlchemy and Repository Pattern.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: PLAY -->
+        <section id="playView" class="view-section">
+          <div class="play-container">
+            <div class="canvas-area">
+              <div class="toolbar-overlay">
+                <select id="selectDifficulty" class="select-input">
+                  <option value="20">Easy (20 Points)</option>
+                  <option value="50" selected>Medium (50 Points)</option>
+                  <option value="80">Hard (80 Points)</option>
+                </select>
+                <button id="btnNewMap" class="btn btn-secondary">⚡ New Map (N)</button>
+                <button id="btnReset" class="btn btn-secondary">🔄 Reset (R)</button>
+                <button id="btnAiSolve" class="btn btn-primary">🚀 AI Solve (Space)</button>
+                <button id="btnHint" class="btn btn-warning">💡 Hint</button>
+              </div>
+
+              <canvas id="mapCanvas"></canvas>
+
+              <div class="palette-overlay">
+                <button class="color-btn selected" data-color="0" title="1 Red"></button>
+                <button class="color-btn" data-color="1" title="2 Green"></button>
+                <button class="color-btn" data-color="2" title="3 Blue"></button>
+                <button class="color-btn" data-color="3" title="4 Yellow"></button>
+              </div>
+            </div>
+
+            <aside class="game-panel">
+              <div class="panel-card">
+                <div class="panel-card-title">Session Statistics</div>
+                <div class="stat-row">
+                  <span>Current Mode:</span>
+                  <span id="statMode" class="stat-value">Human</span>
+                </div>
+                <div class="stat-row">
+                  <span>Total Regions:</span>
+                  <span id="statRegions" class="stat-value">0</span>
+                </div>
+                <div class="stat-row">
+                  <span>AI Search Steps:</span>
+                  <span id="statSteps" class="stat-value">0</span>
+                </div>
+                <div class="stat-row">
+                  <span>AI Solve Duration:</span>
+                  <span id="statAiTime" class="stat-value">0.00s</span>
+                </div>
+                <div class="stat-row">
+                  <span>Human Player Duration:</span>
+                  <span id="statHumanTime" class="stat-value">0.00s</span>
+                </div>
+              </div>
+
+              <div id="solvedBanner" class="solved-banner" style="display: none;">
+                <div class="solved-banner-text">🎉 MAP SOLVED!</div>
+              </div>
+
+              <div class="panel-card">
+                <div class="panel-card-title">Keyboard Controls</div>
+                <p style="font-size: 12px; color: var(--text-muted); line-height: 1.6;">
+                  • <b>1 - 4</b>: Select Active Color<br>
+                  • <b>Left Click</b>: Color Region<br>
+                  • <b>Right Drag</b>: Pan Viewport<br>
+                  • <b>Wheel</b>: Zoom In/Out<br>
+                  • <b>Space</b>: Run AI Solve<br>
+                  • <b>R</b>: Reset Map<br>
+                  • <b>N</b>: Generate New Map
+                </p>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- VIEW 3: LEADERBOARD -->
+        <section id="leaderboardView" class="view-section">
+          <div class="hero-section">
+            <h2>Benchmark & High Scores Leaderboard</h2>
+            <p style="color: var(--text-muted);">Live high scores fetched from PostgreSQL database.</p>
+
+            <table id="leaderboardTable" class="data-table glass-card">
+              <thead>
+                <tr>
+                  <th>Rank</th>
+                  <th>Player / Solver</th>
+                  <th>Difficulty</th>
+                  <th>Steps</th>
+                  <th>Solve Time</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td colspan="5">Loading leaderboard...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- VIEW 4: STATISTICS -->
+        <section id="statisticsView" class="view-section">
+          <div class="hero-section">
+            <h2>Aggregated Platform Analytics</h2>
+            <div class="cards-grid">
+              <div class="glass-card">
+                <div class="card-icon">🗺️</div>
+                <h3 id="statTotalMaps">0</h3>
+                <p style="color: var(--text-muted); font-size: 14px;">Total Voronoi Maps Generated</p>
+              </div>
+              <div class="glass-card">
+                <div class="card-icon">🎮</div>
+                <h3 id="statTotalGames">0</h3>
+                <p style="color: var(--text-muted); font-size: 14px;">Total Games Played</p>
+              </div>
+              <div class="glass-card">
+                <div class="card-icon">🤖</div>
+                <h3 id="statAiWins">0</h3>
+                <p style="color: var(--text-muted); font-size: 14px;">Total AI Solves Completed</p>
+              </div>
+              <div class="glass-card">
+                <div class="card-icon">⚡</div>
+                <h3 id="statAvgAiTime">0.00s</h3>
+                <p style="color: var(--text-muted); font-size: 14px;">Average AI Solve Speed</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: ABOUT -->
+        <section id="aboutView" class="view-section">
+          <div class="hero-section">
+            <h2>About Map Theory & Algorithm Architecture</h2>
+            <div class="glass-card">
+              <h3>The Four-Color Theorem</h3>
+              <p style="color: var(--text-muted); line-height: 1.6;">
+                The Four Color Theorem states that no more than four colors are required to color the regions of any 2D map so that no two adjacent regions share the same color.
+              </p>
+              <h3 style="margin-top: 16px;">Minimum Remaining Values (MRV)</h3>
+              <p style="color: var(--text-muted); line-height: 1.6;">
+                MRV is a fail-fast search heuristic for Constraint Satisfaction Problems (CSPs) that selects the variable (region) with the fewest remaining legal values to prune search branches as early as possible.
+              </p>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
